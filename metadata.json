@@ -1,0 +1,6 @@
+{
+  "name": "Love Classics FM",
+  "description": "Rádio online 24h gratuita dedicada aos clássicos internacionais românticos dos anos 70, 80 e 90, com transmissão sincronizada via relógio UTC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

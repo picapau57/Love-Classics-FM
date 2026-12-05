@@ -1,0 +1,266 @@
+{
+  "station": {
+    "name": "Love Classics FM",
+    "tracksPerJingle": 3,
+    "adIntervalMinutes": 30,
+    "sourceGuide": "Substitua 'audioUrl' por links diretos .mp3 gratuitos sem direitos autorais (Pixabay Music, Free Music Archive, Internet Archive, GitHub Releases ou Cloudinary). Enquanto 'audioUrl' estiver vazio, o motor Web Audio integrado reproduz arranjos românticos sincronizados ao relógio UTC."
+  },
+  "tracks": [
+    {
+      "id": "track-01",
+      "type": "music",
+      "title": "Midnight Avenue in Paris",
+      "artist": "Jean-Luc Moreau Quartet",
+      "year": "1978",
+      "era": "Anos 70",
+      "genre": "Smooth Saxophone Soul",
+      "duration": 214,
+      "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
+      "audioUrl": "",
+      "note": "Saxofone tenor aveludado e piano elétrico sob luzes de chuva em Paris.",
+      "synthProfile": {
+        "style": "sax_soul",
+        "bpm": 68,
+        "chords": ["Cmaj7", "Am7", "Dm9", "G13"]
+      }
+    },
+    {
+      "id": "track-02",
+      "type": "music",
+      "title": "Candlelight on Bourbon Keys",
+      "artist": "Claire & The Velvet Strings",
+      "year": "1984",
+      "era": "Anos 80",
+      "genre": "Piano Ballad",
+      "duration": 228,
+      "cover": "/src/assets/images/cover_velvet_piano_1796505441334.jpg",
+      "audioUrl": "",
+      "note": "Balada intimista de piano acústico com cordas suaves estilo anos 80.",
+      "synthProfile": {
+        "style": "velvet_piano",
+        "bpm": 64,
+        "chords": ["Fmaj7", "Em7", "Dm7", "Cmaj7"]
+      }
+    },
+    {
+      "id": "track-03",
+      "type": "music",
+      "title": "Autumn Window Serenade",
+      "artist": "David Gallagher",
+      "year": "1993",
+      "era": "Anos 90",
+      "genre": "Acoustic Ballad",
+      "duration": 196,
+      "cover": "/src/assets/images/cover_golden_acoustic_1796505441311.jpg",
+      "audioUrl": "",
+      "note": "Violão folk dedilhado com harmônicos quentes para finais de tarde.",
+      "synthProfile": {
+        "style": "acoustic_serenade",
+        "bpm": 72,
+        "chords": ["Gmaj7", "Em7", "Cmaj7", "D6"]
+      }
+    },
+    {
+      "id": "track-04",
+      "type": "music",
+      "title": "Letters Never Sent",
+      "artist": "Sébastien Laurent",
+      "year": "1976",
+      "era": "Anos 70",
+      "genre": "Vintage Slow Jam",
+      "duration": 205,
+      "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
+      "audioUrl": "",
+      "note": "Rhodes analógico e baixo fretless com atmosfera nostálgica de vinil.",
+      "synthProfile": {
+        "style": "sax_soul",
+        "bpm": 66,
+        "chords": ["Bbmaj7", "Gm7", "Cm9", "F13"]
+      }
+    },
+    {
+      "id": "track-05",
+      "type": "music",
+      "title": "Silhouette at Twilight",
+      "artist": "Helena Vance Orchestra",
+      "year": "1987",
+      "era": "Anos 80",
+      "genre": "Symphonic Soft Rock",
+      "duration": 236,
+      "cover": "/src/assets/images/cover_velvet_piano_1796505441334.jpg",
+      "audioUrl": "",
+      "note": "Acordes amplos de sintetizador analógico e piano romântico.",
+      "synthProfile": {
+        "style": "velvet_piano",
+        "bpm": 62,
+        "chords": ["Am9", "Fmaj7", "Cmaj7", "G6"]
+      }
+    },
+    {
+      "id": "track-06",
+      "type": "music",
+      "title": "Raindrops on Chestnut Street",
+      "artist": "Martin & Brooks",
+      "year": "1991",
+      "era": "Anos 90",
+      "genre": "Unplugged Romance",
+      "duration": 189,
+      "cover": "/src/assets/images/cover_golden_acoustic_1796505441311.jpg",
+      "audioUrl": "",
+      "note": "Dueto acústico melódico gravado em estilo desplugado clássico.",
+      "synthProfile": {
+        "style": "acoustic_serenade",
+        "bpm": 70,
+        "chords": ["Dmaj7", "Bm7", "Gmaj7", "A6"]
+      }
+    },
+    {
+      "id": "track-07",
+      "type": "music",
+      "title": "Velvet Moon Over Lisbon",
+      "artist": "Antonio Ferraz Ensemble",
+      "year": "1979",
+      "era": "Anos 70",
+      "genre": "Bossa & Smooth Jazz",
+      "duration": 212,
+      "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
+      "audioUrl": "",
+      "note": "Harmonia jazzística suave inspirada nas noites europeias dos anos 70.",
+      "synthProfile": {
+        "style": "sax_soul",
+        "bpm": 74,
+        "chords": ["Ebmaj7", "Cm7", "Fm9", "Bb13"]
+      }
+    },
+    {
+      "id": "track-08",
+      "type": "music",
+      "title": "Forever in November",
+      "artist": "Julianne Mercer",
+      "year": "1989",
+      "era": "Anos 80",
+      "genre": "Late Night Ballad",
+      "duration": 222,
+      "cover": "/src/assets/images/cover_velvet_piano_1796505441334.jpg",
+      "audioUrl": "",
+      "note": "Melodia envolvente de piano com reverberação clássica de estúdio.",
+      "synthProfile": {
+        "style": "velvet_piano",
+        "bpm": 60,
+        "chords": ["Cmaj7", "Em7", "Fmaj7", "G9sus4"]
+      }
+    },
+    {
+      "id": "track-09",
+      "type": "music",
+      "title": "Golden Hour Promises",
+      "artist": "Acoustic Hearts Collective",
+      "year": "1995",
+      "era": "Anos 90",
+      "genre": "Soft Acoustic Jazz",
+      "duration": 204,
+      "cover": "/src/assets/images/cover_golden_acoustic_1796505441311.jpg",
+      "audioUrl": "",
+      "note": "Arranjo delicado com violão de aço e pad orquestral quente.",
+      "synthProfile": {
+        "style": "acoustic_serenade",
+        "bpm": 69,
+        "chords": ["Fmaj7", "Dm7", "Bbmaj7", "C9sus4"]
+      }
+    },
+    {
+      "id": "track-10",
+      "type": "music",
+      "title": "Last Dance at the Savoy",
+      "artist": "The Midnight Brass Trio",
+      "year": "1974",
+      "era": "Anos 70",
+      "genre": "Classic Lounge",
+      "duration": 218,
+      "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
+      "audioUrl": "",
+      "note": "Clássico de salão com textura quente de fita magnética.",
+      "synthProfile": {
+        "style": "sax_soul",
+        "bpm": 65,
+        "chords": ["Gmaj7", "Em9", "Am7", "D13"]
+      }
+    }
+  ],
+  "jingles": [
+    {
+      "id": "jingle-01",
+      "type": "jingle",
+      "title": "Vinheta · Love Classics FM",
+      "artist": "Você está ouvindo os Clássicos do Romance",
+      "year": "Ao Vivo",
+      "era": "Vinheta Oficial",
+      "genre": "Identificação da Emissora",
+      "duration": 10,
+      "cover": "/src/assets/images/cover_station_jingle_1796505441272.jpg",
+      "audioUrl": "",
+      "note": "Vinheta oficial intercalada automaticamente a cada 3 músicas.",
+      "synthProfile": {
+        "style": "station_jingle",
+        "bpm": 88,
+        "chords": ["Cmaj9", "Fmaj9"]
+      }
+    },
+    {
+      "id": "jingle-02",
+      "type": "jingle",
+      "title": "Vinheta · Clássicos 70, 80 & 90",
+      "artist": "Love Classics FM — 24 horas com você",
+      "year": "Ao Vivo",
+      "era": "Vinheta Oficial",
+      "genre": "Identificação da Emissora",
+      "duration": 10,
+      "cover": "/src/assets/images/cover_station_jingle_1796505441272.jpg",
+      "audioUrl": "",
+      "note": "Sinal harmônico da emissora mantendo a continuidade da programação.",
+      "synthProfile": {
+        "style": "station_jingle",
+        "bpm": 90,
+        "chords": ["Gmaj9", "Cmaj9"]
+      }
+    }
+  ],
+  "ads": [
+    {
+      "id": "ad-01",
+      "type": "ad",
+      "title": "Espaço Comercial · Anuncie Aqui",
+      "artist": "Patrocínio Local & Parceiros Love Classics FM",
+      "year": "Bloco 30 min",
+      "era": "Comercial",
+      "genre": "Intervalo Patrocinado",
+      "duration": 18,
+      "cover": "/src/assets/images/cover_station_jingle_1796505441272.jpg",
+      "audioUrl": "",
+      "note": "Inserção automática a cada 30 minutos. Clique em 'Anuncie na Rádio' para reservar este espaço.",
+      "synthProfile": {
+        "style": "ad_bed",
+        "bpm": 84,
+        "chords": ["Fmaj7", "G6", "Em7", "Am7"]
+      }
+    },
+    {
+      "id": "ad-02",
+      "type": "ad",
+      "title": "Apoio Cultural · Sua Marca no Ar",
+      "artist": "Alcance ouvintes 24h em todo o Brasil",
+      "year": "Bloco 30 min",
+      "era": "Comercial",
+      "genre": "Intervalo Patrocinado",
+      "duration": 18,
+      "cover": "/src/assets/images/cover_station_jingle_1796505441272.jpg",
+      "audioUrl": "",
+      "note": "Substitua o campo audioUrl pelo MP3 do anunciante para veiculação imediata.",
+      "synthProfile": {
+        "style": "ad_bed",
+        "bpm": 84,
+        "chords": ["Cmaj7", "Am7", "Fmaj7", "G6"]
+      }
+    }
+  ]
+}

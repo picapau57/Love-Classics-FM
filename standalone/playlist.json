@@ -1,0 +1,76 @@
+{
+  "station": {
+    "name": "Love Classics FM",
+    "tracksPerJingle": 3,
+    "adIntervalMinutes": 30
+  },
+  "tracks": [
+    {
+      "id": "track-01",
+      "type": "music",
+      "title": "Midnight Avenue in Paris",
+      "artist": "Jean-Luc Moreau Quartet",
+      "year": "1978",
+      "era": "Anos 70",
+      "genre": "Smooth Saxophone Soul",
+      "duration": 214,
+      "cover": "../src/assets/images/cover_midnight_sax_1796505440131.jpg",
+      "audioUrl": "",
+      "note": "Substitua audioUrl pelo link direto .mp3 gratuito do Pixabay ou Internet Archive."
+    },
+    {
+      "id": "track-02",
+      "type": "music",
+      "title": "Candlelight on Bourbon Keys",
+      "artist": "Claire & The Velvet Strings",
+      "year": "1984",
+      "era": "Anos 80",
+      "genre": "Piano Ballad",
+      "duration": 228,
+      "cover": "../src/assets/images/cover_velvet_piano_1796505441334.jpg",
+      "audioUrl": "",
+      "note": "Balada intimista de piano estilo anos 80."
+    },
+    {
+      "id": "track-03",
+      "type": "music",
+      "title": "Autumn Window Serenade",
+      "artist": "David Gallagher",
+      "year": "1993",
+      "era": "Anos 90",
+      "genre": "Acoustic Ballad",
+      "duration": 196,
+      "cover": "../src/assets/images/cover_golden_acoustic_1796505441311.jpg",
+      "audioUrl": "",
+      "note": "Violão acústico dedilhado clássico dos anos 90."
+    }
+  ],
+  "jingles": [
+    {
+      "id": "jingle-01",
+      "type": "jingle",
+      "title": "Vinheta · Love Classics FM",
+      "artist": "Você está ouvindo os Clássicos do Romance",
+      "year": "Ao Vivo",
+      "era": "Vinheta Oficial",
+      "genre": "Identificação da Emissora",
+      "duration": 10,
+      "cover": "../src/assets/images/cover_station_jingle_1796505441272.jpg",
+      "audioUrl": ""
+    }
+  ],
+  "ads": [
+    {
+      "id": "ad-01",
+      "type": "ad",
+      "title": "Espaço Comercial · Anuncie Aqui",
+      "artist": "Patrocínio Local Love Classics FM",
+      "year": "Bloco 30 min",
+      "era": "Comercial",
+      "genre": "Intervalo Patrocinado",
+      "duration": 18,
+      "cover": "../src/assets/images/cover_station_jingle_1796505441272.jpg",
+      "audioUrl": ""
+    }
+  ]
+}

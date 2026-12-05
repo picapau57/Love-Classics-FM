@@ -1,0 +1,44 @@
+/* Love Classics FM — Estilos complementares para versão estática pura */
+:root {
+  --bg-navy: #080e1e;
+  --surface-navy: #0f1833;
+  --accent-wine: #4a192c;
+  --accent-gold: #d4a853;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-navy);
+}
+
+.font-display {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+input[type="range"].radio-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].radio-volume::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+input[type="range"].radio-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent-gold);
+  border: 2px solid var(--bg-navy);
+  margin-top: -6px;
+}
