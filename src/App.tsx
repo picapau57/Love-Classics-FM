@@ -31,6 +31,54 @@ type EraFilter = 'all' | '70s' | '80s' | '90s' | 'spots';
 
 const STORAGE_KEY = 'love_romanticas_playlist_v1';
 
+// Faixas que o YouTube recusou tocar (incorporação bloqueada, removidas etc.)
+const BLOCKED_STORAGE_KEY = 'love_romanticas_blocked_v1';
+// Depois desse tempo a faixa ganha uma nova chance (o dono do vídeo pode liberar)
+const BLOCKED_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+// Se o vídeo não começar a tocar nesse prazo, ele é tratado como bloqueado
+const START_WATCHDOG_MS = 12000;
+// Códigos de erro do YouTube que são permanentes: 2 (id inválido), 100 (removido/privado),
+// 101 e 150 (incorporação proibida). O código 5 (erro do player) e o watchdog são temporários.
+const PERMANENT_ERROR_CODES = new Set([2, 100, 101, 150]);
+
+function loadBlockedMap(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(BLOCKED_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, number>;
+    const now = Date.now();
+    const fresh: Record<string, number> = {};
+    for (const [id, ts] of Object.entries(parsed)) {
+      if (typeof ts === 'number' && now - ts < BLOCKED_TTL_MS) fresh[id] = ts;
+    }
+    return fresh;
+  } catch {
+    return {};
+  }
+}
+
+function saveBlockedMap(map: Record<string, number>) {
+  try {
+    localStorage.setItem(BLOCKED_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignora limite de storage
+  }
+}
+
+function withoutBlocked(data: PlaylistData, blocked: Set<string>): PlaylistData {
+  if (blocked.size === 0) return data;
+  const keep = (item: PlaylistItem) => !item.youtubeId || !blocked.has(item.youtubeId.trim());
+  const tracks = data.tracks.filter(keep);
+  // Nunca deixa a rádio sem músicas: se tudo foi bloqueado, usa a lista completa
+  if (tracks.length === 0) return data;
+  return {
+    ...data,
+    tracks,
+    jingles: data.jingles.filter(keep),
+    ads: data.ads.filter(keep),
+  };
+}
+
 interface YTPlayerInstance {
   destroy: () => void;
   pauseVideo: () => void;
@@ -51,7 +99,8 @@ declare global {
           playerVars?: Record<string, number | string>;
           events?: {
             onReady?: (e: { target: YTPlayerInstance }) => void;
-            onError?: () => void;
+            onStateChange?: (e: { data: number }) => void;
+            onError?: (e: { data: number }) => void;
           };
         },
       ) => YTPlayerInstance;
@@ -111,23 +160,81 @@ export default function App() {
   const [isAdvertiseOpen, setIsAdvertiseOpen] = useState(false);
   const [isPlaylistEditorOpen, setIsPlaylistEditorOpen] = useState(false);
   const [embedBlocked, setEmbedBlocked] = useState(false);
+  const [skipNotice, setSkipNotice] = useState<string | null>(null);
   const [eraFilter, setEraFilter] = useState<EraFilter>('all');
   const [selectedArchiveItem, setSelectedArchiveItem] = useState<PlaylistItem | null>(null);
 
   const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
   const ytMountRef = useRef<HTMLDivElement | null>(null);
   const activeSlotIndexRef = useRef<number | null>(null);
+  const fullPlaylistRef = useRef<PlaylistData | null>(null);
+  const blockedPermanentRef = useRef<Record<string, number> | null>(null);
+  if (blockedPermanentRef.current === null) blockedPermanentRef.current = loadBlockedMap();
+  const blockedSessionRef = useRef<Set<string>>(new Set());
+  const failStreakRef = useRef(0);
+  const watchdogRef = useRef<number | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
 
-  const applyPlaylistData = useCallback((data: PlaylistData) => {
-    const built = buildBroadcastCycle(data);
-    setPlaylist(data);
+  const clearWatchdog = useCallback(() => {
+    if (watchdogRef.current !== null) {
+      window.clearTimeout(watchdogRef.current);
+      watchdogRef.current = null;
+    }
+  }, []);
+
+  // Monta a grade usando só as faixas que o YouTube deixa tocar
+  const rebuildSchedule = useCallback((data: PlaylistData) => {
+    const blocked = new Set<string>([
+      ...Object.keys(blockedPermanentRef.current ?? {}),
+      ...blockedSessionRef.current,
+    ]);
+    const playable = withoutBlocked(data, blocked);
+    const built = buildBroadcastCycle(playable);
     setSchedule(built);
     setLiveState(getLiveBroadcastState(built.slots, built.totalDuration));
-    if (data.tracks.length > 0) {
-      setSelectedArchiveItem(data.tracks[0]);
-    }
     activeSlotIndexRef.current = null;
   }, []);
+
+  const applyPlaylistData = useCallback(
+    (data: PlaylistData) => {
+      fullPlaylistRef.current = data;
+      setPlaylist(data);
+      rebuildSchedule(data);
+      if (data.tracks.length > 0) {
+        setSelectedArchiveItem(data.tracks[0]);
+      }
+    },
+    [rebuildSchedule],
+  );
+
+  // Faixa que o YouTube não tocou: marca como bloqueada e a grade segue sem ela, na hora
+  const handlePlaybackFailure = useCallback(
+    (videoId: string, errorCode: number | null, title: string) => {
+      clearWatchdog();
+      failStreakRef.current += 1;
+
+      if (errorCode !== null && PERMANENT_ERROR_CODES.has(errorCode)) {
+        const nextBlocked = { ...(blockedPermanentRef.current ?? {}), [videoId]: Date.now() };
+        blockedPermanentRef.current = nextBlocked;
+        saveBlockedMap(nextBlocked);
+      } else {
+        blockedSessionRef.current.add(videoId);
+      }
+
+      // Se várias faixas seguidas falharam, provavelmente é a conexão: não fica pulando sem parar
+      if (failStreakRef.current >= 5 || !fullPlaylistRef.current) {
+        setEmbedBlocked(true);
+        return;
+      }
+
+      setSkipNotice(`“${title}” não pôde ser reproduzida no YouTube. Passando para a próxima.`);
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = window.setTimeout(() => setSkipNotice(null), 6000);
+
+      rebuildSchedule(fullPlaylistRef.current);
+    },
+    [clearWatchdog, rebuildSchedule],
+  );
 
   // Carrega o acervo salvo localmente ou o playlist.json padrão
   useEffect(() => {
@@ -200,6 +307,7 @@ export default function App() {
   }, [schedule]);
 
   const stopYouTubePlayer = useCallback(() => {
+    clearWatchdog();
     if (ytPlayerRef.current) {
       try {
         ytPlayerRef.current.destroy();
@@ -211,7 +319,7 @@ export default function App() {
     if (ytMountRef.current) {
       ytMountRef.current.innerHTML = '';
     }
-  }, []);
+  }, [clearWatchdog]);
 
   const loadYouTubeApi = useCallback((): Promise<void> => {
     if (window.YT?.Player) return Promise.resolve();
@@ -266,15 +374,28 @@ export default function App() {
               else target.unMute();
               target.seekTo(elapsedInSlot, true);
               target.playVideo();
+
+              // Alguns bloqueios não geram erro: o vídeo simplesmente não começa
+              clearWatchdog();
+              watchdogRef.current = window.setTimeout(() => {
+                handlePlaybackFailure(videoId, null, slot.item.title);
+              }, START_WATCHDOG_MS);
             },
-            onError: () => {
-              setEmbedBlocked(true);
+            onStateChange: ({ data }) => {
+              // 1 = tocando, 3 = carregando: o vídeo está funcionando
+              if (data === 1 || data === 3) {
+                clearWatchdog();
+                if (data === 1) failStreakRef.current = 0;
+              }
+            },
+            onError: ({ data }) => {
+              handlePlaybackFailure(videoId, data, slot.item.title);
             },
           },
         });
       });
     },
-    [isMuted, loadYouTubeApi, stopYouTubePlayer, volume],
+    [clearWatchdog, handlePlaybackFailure, isMuted, loadYouTubeApi, stopYouTubePlayer, volume],
   );
 
   // Troca automática de faixa quando o relógio UTC avança para o próximo bloco
@@ -306,6 +427,7 @@ export default function App() {
       activeSlotIndexRef.current = null;
       stopYouTubePlayer();
     } else {
+      failStreakRef.current = 0;
       setIsPlaying(true);
       activeSlotIndexRef.current = liveState.currentSlot.slotIndex;
       startSlotPlayback(liveState.currentSlot, liveState.elapsedInSlot);
@@ -548,6 +670,12 @@ export default function App() {
                         {currentItem.note && (
                           <p className="text-xs sm:text-sm text-[#9AA6C2] leading-relaxed pt-1">
                             {currentItem.note}
+                          </p>
+                        )}
+
+                        {skipNotice && (
+                          <p role="status" className="text-xs text-[#F2B880] pt-1">
+                            {skipNotice}
                           </p>
                         )}
 
