@@ -4,6 +4,16 @@
  */
 const STATION_NAME = 'Love Românticas FM';
 
+// Faixas que o YouTube recusou tocar (incorporação bloqueada, removidas etc.)
+const BLOCKED_STORAGE_KEY = 'love_romanticas_blocked_v1';
+// Depois desse tempo a faixa ganha uma nova chance (o dono do vídeo pode liberar)
+const BLOCKED_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+// Se o vídeo não começar a tocar nesse prazo, ele é tratado como bloqueado
+const START_WATCHDOG_MS = 12000;
+// Erros permanentes do YouTube: 2 (id inválido), 100 (removido/privado), 101 e 150 (incorporação proibida).
+// O erro 5 (falha do player) e o watchdog são temporários e valem só para esta sessão.
+const PERMANENT_ERROR_CODES = [2, 100, 101, 150];
+
 const state = {
   slots: /** @type {any[]} */ ([]),
   totalDuration: 0,
@@ -12,7 +22,97 @@ const state = {
   volume: 0.8,
   activeSlotIndex: /** @type {number | null} */ (null),
   ytPlayer: /** @type {any} */ (null),
+  fullPlaylist: /** @type {any} */ (null),
+  blockedPermanent: /** @type {Record<string, number>} */ ({}),
+  blockedSession: /** @type {Set<string>} */ (new Set()),
+  failStreak: 0,
+  watchdog: /** @type {number | null} */ (null),
+  noticeTimer: /** @type {number | null} */ (null),
 };
+
+function loadBlockedMap() {
+  try {
+    const raw = localStorage.getItem(BLOCKED_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    const now = Date.now();
+    const fresh = {};
+    Object.keys(parsed).forEach((id) => {
+      if (typeof parsed[id] === 'number' && now - parsed[id] < BLOCKED_TTL_MS) fresh[id] = parsed[id];
+    });
+    return fresh;
+  } catch {
+    return {};
+  }
+}
+
+function saveBlockedMap(map) {
+  try {
+    localStorage.setItem(BLOCKED_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
+}
+
+function clearWatchdog() {
+  if (state.watchdog !== null) {
+    window.clearTimeout(state.watchdog);
+    state.watchdog = null;
+  }
+}
+
+// Devolve a playlist só com o que o YouTube deixa tocar
+function withoutBlocked(data) {
+  const blocked = new Set([...Object.keys(state.blockedPermanent), ...state.blockedSession]);
+  if (blocked.size === 0) return data;
+  const keep = (item) => !item.youtubeId || !blocked.has(String(item.youtubeId).trim());
+  const tracks = data.tracks.filter(keep);
+  // Nunca deixa a rádio sem músicas: se tudo foi bloqueado, usa a lista completa
+  if (tracks.length === 0) return data;
+  return { ...data, tracks, jingles: data.jingles.filter(keep), ads: data.ads.filter(keep) };
+}
+
+function rebuildSchedule() {
+  const built = buildSchedule(withoutBlocked(state.fullPlaylist));
+  state.slots = built.slots;
+  state.totalDuration = built.totalDuration;
+  state.activeSlotIndex = null;
+}
+
+function showYtMessage(text, autoHideMs) {
+  const el = document.getElementById('yt-error-msg');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove('hidden');
+  if (state.noticeTimer !== null) window.clearTimeout(state.noticeTimer);
+  if (autoHideMs) {
+    state.noticeTimer = window.setTimeout(() => el.classList.add('hidden'), autoHideMs);
+  }
+}
+
+// Faixa que o YouTube não tocou: marca como bloqueada e a grade segue sem ela, na hora
+function handlePlaybackFailure(videoId, errorCode, title) {
+  clearWatchdog();
+  state.failStreak += 1;
+
+  if (errorCode !== null && PERMANENT_ERROR_CODES.includes(errorCode)) {
+    state.blockedPermanent[videoId] = Date.now();
+    saveBlockedMap(state.blockedPermanent);
+  } else {
+    state.blockedSession.add(videoId);
+  }
+
+  // Se várias faixas seguidas falharam, provavelmente é a conexão: não fica pulando sem parar
+  if (state.failStreak >= 5 || !state.fullPlaylist) {
+    stopYouTube();
+    showYtMessage('Não foi possível reproduzir pelo YouTube agora. Verifique sua conexão e tente de novo.', 0);
+    return;
+  }
+
+  showYtMessage(`“${title}” não pôde ser reproduzida no YouTube. Passando para a próxima.`, 6000);
+  rebuildSchedule();
+  renderUI();
+}
 
 function formatMMSS(sec) {
   const s = Math.max(0, Math.floor(sec));
@@ -95,6 +195,7 @@ function getLiveState() {
 }
 
 function stopYouTube() {
+  clearWatchdog();
   if (state.ytPlayer) {
     try {
       state.ytPlayer.destroy();
@@ -127,11 +228,6 @@ function loadYouTubeApi() {
 
 function playSlot(slot, elapsed) {
   stopYouTube();
-  const errEl = document.getElementById('yt-error-msg');
-  if (errEl) {
-    errEl.textContent = '';
-    errEl.classList.add('hidden');
-  }
 
   const videoId = slot.item.youtubeId;
   if (!videoId) return;
@@ -163,13 +259,22 @@ function playSlot(slot, elapsed) {
           else target.unMute();
           target.seekTo(elapsed, true);
           target.playVideo();
+
+          // Alguns bloqueios não geram erro: o vídeo simplesmente não começa
+          clearWatchdog();
+          state.watchdog = window.setTimeout(() => {
+            handlePlaybackFailure(videoId, null, slot.item.title);
+          }, START_WATCHDOG_MS);
         },
-        onError: () => {
-          stopYouTube();
-          if (errEl) {
-            errEl.textContent = 'Este vídeo bloqueou reprodução fora do YouTube.';
-            errEl.classList.remove('hidden');
+        onStateChange: ({ data }) => {
+          // 1 = tocando, 3 = carregando: o vídeo está funcionando
+          if (data === 1 || data === 3) {
+            clearWatchdog();
+            if (data === 1) state.failStreak = 0;
           }
+        },
+        onError: ({ data }) => {
+          handlePlaybackFailure(videoId, data, slot.item.title);
         },
       },
     });
@@ -239,9 +344,9 @@ function renderUI() {
 document.addEventListener('DOMContentLoaded', async () => {
   const res = await fetch('./playlist.json');
   const playlist = await res.json();
-  const built = buildSchedule(playlist);
-  state.slots = built.slots;
-  state.totalDuration = built.totalDuration;
+  state.fullPlaylist = playlist;
+  state.blockedPermanent = loadBlockedMap();
+  rebuildSchedule();
   renderUI();
   window.setInterval(renderUI, 1000);
 
@@ -251,6 +356,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const icon = document.getElementById('play-icon');
     if (icon) icon.textContent = state.isPlaying ? '❚❚' : '▶';
     if (state.isPlaying) {
+      state.failStreak = 0;
       state.activeSlotIndex = live.current.slotIndex;
       playSlot(live.current, live.elapsed);
     } else {
