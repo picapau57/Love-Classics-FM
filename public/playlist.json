@@ -1,228 +1,179 @@
 {
   "station": {
-    "name": "Love Classics FM",
+    "name": "Love Românticas FM",
     "tracksPerJingle": 3,
     "adIntervalMinutes": 30,
-    "sourceGuide": "Substitua 'audioUrl' por links diretos .mp3 gratuitos sem direitos autorais (Pixabay Music, Free Music Archive, Internet Archive, GitHub Releases ou Cloudinary). Enquanto 'audioUrl' estiver vazio, o motor Web Audio integrado reproduz arranjos românticos sincronizados ao relógio UTC."
+    "sourceGuide": "Cole qualquer link compartilhado do YouTube (youtu.be/... ou youtube.com/watch?v=...) no editor da rádio ou diretamente aqui em 'youtubeId'."
   },
   "tracks": [
     {
       "id": "track-01",
       "type": "music",
-      "title": "Midnight Avenue in Paris",
-      "artist": "Jean-Luc Moreau Quartet",
-      "year": "1978",
+      "title": "How Deep Is Your Love",
+      "artist": "Bee Gees",
+      "year": "1977",
       "era": "Anos 70",
-      "genre": "Smooth Saxophone Soul",
-      "duration": 214,
+      "genre": "Classic Romantic Pop",
+      "duration": 243,
       "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
-      "audioUrl": "",
-      "note": "Saxofone tenor aveludado e piano elétrico sob luzes de chuva em Paris.",
-      "synthProfile": {
-        "style": "sax_soul",
-        "bpm": 68,
-        "chords": ["Cmaj7", "Am7", "Dm9", "G13"]
-      }
+      "youtubeId": "XpqqjU7u5Yc",
+      "youtubeUrl": "https://www.youtube.com/watch?v=XpqqjU7u5Yc",
+      "note": "Clássico inesquecível de 1977 que embalou gerações nas pistas e rádios românticas."
     },
     {
       "id": "track-02",
       "type": "music",
-      "title": "Candlelight on Bourbon Keys",
-      "artist": "Claire & The Velvet Strings",
+      "title": "Careless Whisper",
+      "artist": "George Michael",
       "year": "1984",
       "era": "Anos 80",
-      "genre": "Piano Ballad",
-      "duration": 228,
-      "cover": "/src/assets/images/cover_velvet_piano_1796505441334.jpg",
-      "audioUrl": "",
-      "note": "Balada intimista de piano acústico com cordas suaves estilo anos 80.",
-      "synthProfile": {
-        "style": "velvet_piano",
-        "bpm": 64,
-        "chords": ["Fmaj7", "Em7", "Dm7", "Cmaj7"]
-      }
+      "genre": "80s Soul Ballad",
+      "duration": 300,
+      "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
+      "youtubeId": "izGwDsrQ1eQ",
+      "youtubeUrl": "https://www.youtube.com/watch?v=izGwDsrQ1eQ",
+      "note": "O solo de saxofone mais emblemático das baladas românticas dos anos 80."
     },
     {
       "id": "track-03",
       "type": "music",
-      "title": "Autumn Window Serenade",
-      "artist": "David Gallagher",
-      "year": "1993",
+      "title": "It Must Have Been Love",
+      "artist": "Roxette",
+      "year": "1990",
       "era": "Anos 90",
-      "genre": "Acoustic Ballad",
-      "duration": 196,
-      "cover": "/src/assets/images/cover_golden_acoustic_1796505441311.jpg",
-      "audioUrl": "",
-      "note": "Violão folk dedilhado com harmônicos quentes para finais de tarde.",
-      "synthProfile": {
-        "style": "acoustic_serenade",
-        "bpm": 72,
-        "chords": ["Gmaj7", "Em7", "Cmaj7", "D6"]
-      }
+      "genre": "90s Power Ballad",
+      "duration": 258,
+      "cover": "/src/assets/images/cover_velvet_piano_1796505441334.jpg",
+      "youtubeId": "k2C5TjS2sh4",
+      "youtubeUrl": "https://www.youtube.com/watch?v=k2C5TjS2sh4",
+      "note": "Sucesso absoluto dos anos 90 eternizado na trilha de Uma Linda Mulher."
     },
     {
       "id": "track-04",
       "type": "music",
-      "title": "Letters Never Sent",
-      "artist": "Sébastien Laurent",
-      "year": "1976",
+      "title": "Your Song",
+      "artist": "Elton John",
+      "year": "1970",
       "era": "Anos 70",
-      "genre": "Vintage Slow Jam",
-      "duration": 205,
-      "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
-      "audioUrl": "",
-      "note": "Rhodes analógico e baixo fretless com atmosfera nostálgica de vinil.",
-      "synthProfile": {
-        "style": "sax_soul",
-        "bpm": 66,
-        "chords": ["Bbmaj7", "Gm7", "Cm9", "F13"]
-      }
+      "genre": "Piano Ballad",
+      "duration": 241,
+      "cover": "/src/assets/images/cover_velvet_piano_1796505441334.jpg",
+      "youtubeId": "b78RfUCw_fU",
+      "youtubeUrl": "https://www.youtube.com/watch?v=b78RfUCw_fU",
+      "note": "Declaração atemporal ao piano que abriu os anos 70 com poesia e delicadeza."
     },
     {
       "id": "track-05",
       "type": "music",
-      "title": "Silhouette at Twilight",
-      "artist": "Helena Vance Orchestra",
-      "year": "1987",
+      "title": "I Want to Know What Love Is",
+      "artist": "Foreigner",
+      "year": "1984",
       "era": "Anos 80",
-      "genre": "Symphonic Soft Rock",
-      "duration": 236,
+      "genre": "Soft Rock Ballad",
+      "duration": 300,
       "cover": "/src/assets/images/cover_velvet_piano_1796505441334.jpg",
-      "audioUrl": "",
-      "note": "Acordes amplos de sintetizador analógico e piano romântico.",
-      "synthProfile": {
-        "style": "velvet_piano",
-        "bpm": 62,
-        "chords": ["Am9", "Fmaj7", "Cmaj7", "G6"]
-      }
+      "youtubeId": "raNGeq3_DtM",
+      "youtubeUrl": "https://www.youtube.com/watch?v=raNGeq3_DtM",
+      "note": "Balada épica dos anos 80 com coro marcante e refrão inesquecível."
     },
     {
       "id": "track-06",
       "type": "music",
-      "title": "Raindrops on Chestnut Street",
-      "artist": "Martin & Brooks",
-      "year": "1991",
+      "title": "I Will Always Love You",
+      "artist": "Whitney Houston",
+      "year": "1992",
       "era": "Anos 90",
-      "genre": "Unplugged Romance",
-      "duration": 189,
-      "cover": "/src/assets/images/cover_golden_acoustic_1796505441311.jpg",
-      "audioUrl": "",
-      "note": "Dueto acústico melódico gravado em estilo desplugado clássico.",
-      "synthProfile": {
-        "style": "acoustic_serenade",
-        "bpm": 70,
-        "chords": ["Dmaj7", "Bm7", "Gmaj7", "A6"]
-      }
+      "genre": "Soul & R&B Ballad",
+      "duration": 273,
+      "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
+      "youtubeId": "3JWTaaS7LdU",
+      "youtubeUrl": "https://www.youtube.com/watch?v=3JWTaaS7LdU",
+      "note": "Uma das interpretações vocais mais poderosas e românticas de todos os tempos."
     },
     {
       "id": "track-07",
       "type": "music",
-      "title": "Velvet Moon Over Lisbon",
-      "artist": "Antonio Ferraz Ensemble",
-      "year": "1979",
+      "title": "Wonderful Tonight",
+      "artist": "Eric Clapton",
+      "year": "1977",
       "era": "Anos 70",
-      "genre": "Bossa & Smooth Jazz",
-      "duration": 212,
-      "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
-      "audioUrl": "",
-      "note": "Harmonia jazzística suave inspirada nas noites europeias dos anos 70.",
-      "synthProfile": {
-        "style": "sax_soul",
-        "bpm": 74,
-        "chords": ["Ebmaj7", "Cm7", "Fm9", "Bb13"]
-      }
+      "genre": "Soft Rock Acoustic",
+      "duration": 221,
+      "cover": "/src/assets/images/cover_golden_acoustic_1796505441311.jpg",
+      "youtubeId": "R0ysTiojjrY",
+      "youtubeUrl": "https://www.youtube.com/watch?v=R0ysTiojjrY",
+      "note": "Guitarra melódica e clima intimista clássico dos anos 70."
     },
     {
       "id": "track-08",
       "type": "music",
-      "title": "Forever in November",
-      "artist": "Julianne Mercer",
+      "title": "Right Here Waiting",
+      "artist": "Richard Marx",
       "year": "1989",
       "era": "Anos 80",
-      "genre": "Late Night Ballad",
-      "duration": 222,
+      "genre": "Piano Pop Ballad",
+      "duration": 264,
       "cover": "/src/assets/images/cover_velvet_piano_1796505441334.jpg",
-      "audioUrl": "",
-      "note": "Melodia envolvente de piano com reverberação clássica de estúdio.",
-      "synthProfile": {
-        "style": "velvet_piano",
-        "bpm": 60,
-        "chords": ["Cmaj7", "Em7", "Fmaj7", "G9sus4"]
-      }
+      "youtubeId": "S_E2EHVxNAE",
+      "youtubeUrl": "https://www.youtube.com/watch?v=S_E2EHVxNAE",
+      "note": "Hino romântico do final dos anos 80 embalado por piano e voz marcante."
     },
     {
       "id": "track-09",
       "type": "music",
-      "title": "Golden Hour Promises",
-      "artist": "Acoustic Hearts Collective",
-      "year": "1995",
+      "title": "My Heart Will Go On",
+      "artist": "Céline Dion",
+      "year": "1997",
       "era": "Anos 90",
-      "genre": "Soft Acoustic Jazz",
-      "duration": 204,
+      "genre": "Cinematic Pop Ballad",
+      "duration": 280,
       "cover": "/src/assets/images/cover_golden_acoustic_1796505441311.jpg",
-      "audioUrl": "",
-      "note": "Arranjo delicado com violão de aço e pad orquestral quente.",
-      "synthProfile": {
-        "style": "acoustic_serenade",
-        "bpm": 69,
-        "chords": ["Fmaj7", "Dm7", "Bbmaj7", "C9sus4"]
-      }
+      "youtubeId": "WNIPqafd4As",
+      "youtubeUrl": "https://www.youtube.com/watch?v=WNIPqafd4As",
+      "note": "Clássico romântico da década de 90 que conquistou o mundo."
     },
     {
       "id": "track-10",
       "type": "music",
-      "title": "Last Dance at the Savoy",
-      "artist": "The Midnight Brass Trio",
-      "year": "1974",
-      "era": "Anos 70",
-      "genre": "Classic Lounge",
-      "duration": 218,
-      "cover": "/src/assets/images/cover_midnight_sax_1796505440131.jpg",
-      "audioUrl": "",
-      "note": "Clássico de salão com textura quente de fita magnética.",
-      "synthProfile": {
-        "style": "sax_soul",
-        "bpm": 65,
-        "chords": ["Gmaj7", "Em9", "Am7", "D13"]
-      }
+      "title": "Making Love Out of Nothing at All",
+      "artist": "Air Supply",
+      "year": "1983",
+      "era": "Anos 80",
+      "genre": "Soft Rock Classic",
+      "duration": 285,
+      "cover": "/src/assets/images/cover_golden_acoustic_1796505441311.jpg",
+      "youtubeId": "ogoIxkPjRts",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ogoIxkPjRts",
+      "note": "Balada grandiosa dos anos 80 indispensável em qualquer programação romântica."
+    },
+    {
+      "id": "track-11",
+      "type": "music",
+      "title": "Total Eclipse of the Heart",
+      "artist": "Bonnie Tyler",
+      "year": "1983",
+      "era": "Anos 80",
+      "genre": "80s Power Ballad",
+      "duration": 272,
+      "cover": "/src/assets/images/cover_velvet_piano_1796505441334.jpg",
+      "youtubeId": "lcOxhH8N3Bo",
+      "youtubeUrl": "https://www.youtube.com/watch?v=lcOxhH8N3Bo",
+      "note": "Clássico dramático e apaixonante de 1983 com piano e vocais intensos."
     }
   ],
   "jingles": [
     {
       "id": "jingle-01",
       "type": "jingle",
-      "title": "Vinheta · Love Classics FM",
-      "artist": "Você está ouvindo os Clássicos do Romance",
+      "title": "Vinheta · Love Românticas FM",
+      "artist": "Os maiores clássicos românticos dos anos 70, 80 e 90",
       "year": "Ao Vivo",
       "era": "Vinheta Oficial",
       "genre": "Identificação da Emissora",
-      "duration": 10,
+      "duration": 8,
       "cover": "/src/assets/images/cover_station_jingle_1796505441272.jpg",
-      "audioUrl": "",
-      "note": "Vinheta oficial intercalada automaticamente a cada 3 músicas.",
-      "synthProfile": {
-        "style": "station_jingle",
-        "bpm": 88,
-        "chords": ["Cmaj9", "Fmaj9"]
-      }
-    },
-    {
-      "id": "jingle-02",
-      "type": "jingle",
-      "title": "Vinheta · Clássicos 70, 80 & 90",
-      "artist": "Love Classics FM — 24 horas com você",
-      "year": "Ao Vivo",
-      "era": "Vinheta Oficial",
-      "genre": "Identificação da Emissora",
-      "duration": 10,
-      "cover": "/src/assets/images/cover_station_jingle_1796505441272.jpg",
-      "audioUrl": "",
-      "note": "Sinal harmônico da emissora mantendo a continuidade da programação.",
-      "synthProfile": {
-        "style": "station_jingle",
-        "bpm": 90,
-        "chords": ["Gmaj9", "Cmaj9"]
-      }
+      "youtubeId": "",
+      "note": "Vinheta da emissora. Você pode adicionar um link do YouTube com sua vinheta personalizada no editor."
     }
   ],
   "ads": [
@@ -230,37 +181,14 @@
       "id": "ad-01",
       "type": "ad",
       "title": "Espaço Comercial · Anuncie Aqui",
-      "artist": "Patrocínio Local & Parceiros Love Classics FM",
+      "artist": "Patrocínio Local & Parceiros Love Românticas FM",
       "year": "Bloco 30 min",
       "era": "Comercial",
       "genre": "Intervalo Patrocinado",
-      "duration": 18,
+      "duration": 12,
       "cover": "/src/assets/images/cover_station_jingle_1796505441272.jpg",
-      "audioUrl": "",
-      "note": "Inserção automática a cada 30 minutos. Clique em 'Anuncie na Rádio' para reservar este espaço.",
-      "synthProfile": {
-        "style": "ad_bed",
-        "bpm": 84,
-        "chords": ["Fmaj7", "G6", "Em7", "Am7"]
-      }
-    },
-    {
-      "id": "ad-02",
-      "type": "ad",
-      "title": "Apoio Cultural · Sua Marca no Ar",
-      "artist": "Alcance ouvintes 24h em todo o Brasil",
-      "year": "Bloco 30 min",
-      "era": "Comercial",
-      "genre": "Intervalo Patrocinado",
-      "duration": 18,
-      "cover": "/src/assets/images/cover_station_jingle_1796505441272.jpg",
-      "audioUrl": "",
-      "note": "Substitua o campo audioUrl pelo MP3 do anunciante para veiculação imediata.",
-      "synthProfile": {
-        "style": "ad_bed",
-        "bpm": 84,
-        "chords": ["Cmaj7", "Am7", "Fmaj7", "G6"]
-      }
+      "youtubeId": "",
+      "note": "Espaço aberto a cada 30 minutos. Cole o link do YouTube do anunciante ou exiba o card comercial."
     }
   ]
 }

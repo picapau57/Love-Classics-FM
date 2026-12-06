@@ -1,8 +1,8 @@
 /**
- * Love Classics FM — Versão Estática Pura (Vanilla JS)
+ * Love Românticas FM — Versão Estática Pura (YouTube Links Only)
  * Edite STATION_NAME abaixo para personalizar o nome da rádio.
  */
-const STATION_NAME = 'Love Classics FM';
+const STATION_NAME = 'Love Românticas FM';
 
 const state = {
   slots: /** @type {any[]} */ ([]),
@@ -11,16 +11,7 @@ const state = {
   isMuted: false,
   volume: 0.8,
   activeSlotIndex: /** @type {number | null} */ (null),
-  /** @type {AudioContext | null} */
-  audioCtx: null,
-  /** @type {AnalyserNode | null} */
-  analyser: null,
-  /** @type {GainNode | null} */
-  gainNode: null,
-  /** @type {HTMLAudioElement | null} */
-  htmlAudio: null,
-  /** @type {number | null} */
-  synthTimer: null,
+  ytPlayer: /** @type {any} */ (null),
 };
 
 function formatMMSS(sec) {
@@ -103,69 +94,86 @@ function getLiveState() {
   };
 }
 
-function stopPlayback() {
-  if (state.synthTimer !== null) {
-    window.clearInterval(state.synthTimer);
-    state.synthTimer = null;
+function stopYouTube() {
+  if (state.ytPlayer) {
+    try {
+      state.ytPlayer.destroy();
+    } catch {
+      // ignore
+    }
+    state.ytPlayer = null;
   }
-  if (state.htmlAudio) state.htmlAudio.pause();
+  const mount = document.getElementById('yt-player-mount');
+  if (mount) {
+    mount.innerHTML = '';
+    mount.classList.add('hidden');
+  }
+  document.getElementById('track-cover')?.classList.remove('hidden');
 }
 
-function startFallbackSynth() {
-  stopPlayback();
-  if (!state.audioCtx || !state.analyser) return;
-  const chords = [261.63, 329.63, 392.0, 493.88];
-  const trigger = () => {
-    if (!state.audioCtx || !state.analyser || !state.isPlaying) return;
-    const now = state.audioCtx.currentTime;
-    chords.forEach((freq, i) => {
-      if (!state.audioCtx || !state.analyser) return;
-      const osc = state.audioCtx.createOscillator();
-      const gain = state.audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.06);
-      gain.gain.setValueAtTime(0.0001, now + i * 0.06);
-      gain.gain.linearRampToValueAtTime(0.04, now + i * 0.06 + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
-      osc.connect(gain);
-      gain.connect(state.analyser);
-      osc.start(now + i * 0.06);
-      osc.stop(now + 1.85);
-    });
-  };
-  trigger();
-  state.synthTimer = window.setInterval(trigger, 1900);
+function loadYouTubeApi() {
+  const win = /** @type {any} */ (window);
+  if (win.YT && win.YT.Player) return Promise.resolve();
+  return new Promise((resolve) => {
+    win.onYouTubeIframeAPIReady = () => resolve();
+    if (!document.getElementById('yt-iframe-api')) {
+      const s = document.createElement('script');
+      s.id = 'yt-iframe-api';
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(s);
+    }
+  });
 }
 
 function playSlot(slot, elapsed) {
-  if (!state.audioCtx) {
-    const Ctx = window.AudioContext || window['webkitAudioContext'];
-    state.audioCtx = new Ctx();
-    state.analyser = state.audioCtx.createAnalyser();
-    state.analyser.fftSize = 128;
-    state.gainNode = state.audioCtx.createGain();
-    state.gainNode.gain.value = state.isMuted ? 0 : state.volume;
-    state.analyser.connect(state.gainNode);
-    state.gainNode.connect(state.audioCtx.destination);
+  stopYouTube();
+  const errEl = document.getElementById('yt-error-msg');
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
   }
-  if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
 
-  stopPlayback();
-  if (slot.item.audioUrl) {
-    if (!state.htmlAudio) state.htmlAudio = new Audio();
-    state.htmlAudio.src = slot.item.audioUrl;
-    state.htmlAudio.volume = state.isMuted ? 0 : state.volume;
-    state.htmlAudio.oncanplay = () => {
-      if (state.htmlAudio && Number.isFinite(state.htmlAudio.duration)) {
-        state.htmlAudio.currentTime = Math.min(elapsed, Math.max(0, state.htmlAudio.duration - 1));
-      }
-      state.htmlAudio?.play().catch(startFallbackSynth);
-    };
-    state.htmlAudio.onerror = startFallbackSynth;
-    state.htmlAudio.load();
-  } else {
-    startFallbackSynth();
-  }
+  const videoId = slot.item.youtubeId;
+  if (!videoId) return;
+
+  loadYouTubeApi().then(() => {
+    const mount = document.getElementById('yt-player-mount');
+    const win = /** @type {any} */ (window);
+    if (!mount || !win.YT || !win.YT.Player) return;
+
+    mount.innerHTML = '';
+    const inner = document.createElement('div');
+    mount.appendChild(inner);
+    mount.classList.remove('hidden');
+    document.getElementById('track-cover')?.classList.add('hidden');
+
+    state.ytPlayer = new win.YT.Player(inner, {
+      videoId,
+      playerVars: {
+        autoplay: 1,
+        controls: 1,
+        modestbranding: 1,
+        rel: 0,
+        start: Math.floor(elapsed),
+      },
+      events: {
+        onReady: ({ target }) => {
+          target.setVolume(Math.round(state.volume * 100));
+          if (state.isMuted) target.mute();
+          else target.unMute();
+          target.seekTo(elapsed, true);
+          target.playVideo();
+        },
+        onError: () => {
+          stopYouTube();
+          if (errEl) {
+            errEl.textContent = 'Este vídeo bloqueou reprodução fora do YouTube.';
+            errEl.classList.remove('hidden');
+          }
+        },
+      },
+    });
+  });
 }
 
 function renderUI() {
@@ -247,27 +255,28 @@ document.addEventListener('DOMContentLoaded', async () => {
       playSlot(live.current, live.elapsed);
     } else {
       state.activeSlotIndex = null;
-      stopPlayback();
+      stopYouTube();
     }
     renderUI();
   });
 
   document.getElementById('btn-mute')?.addEventListener('click', () => {
     state.isMuted = !state.isMuted;
-    if (state.gainNode && state.audioCtx) {
-      state.gainNode.gain.setTargetAtTime(state.isMuted ? 0 : state.volume, state.audioCtx.currentTime, 0.03);
+    if (state.ytPlayer) {
+      if (state.isMuted) state.ytPlayer.mute();
+      else state.ytPlayer.unMute();
     }
-    if (state.htmlAudio) state.htmlAudio.volume = state.isMuted ? 0 : state.volume;
   });
 
   document.getElementById('volume-slider')?.addEventListener('input', (e) => {
     const target = /** @type {HTMLInputElement} */ (e.target);
     state.volume = parseFloat(target.value);
     if (state.volume > 0) state.isMuted = false;
-    if (state.gainNode && state.audioCtx) {
-      state.gainNode.gain.setTargetAtTime(state.isMuted ? 0 : state.volume, state.audioCtx.currentTime, 0.03);
+    if (state.ytPlayer) {
+      state.ytPlayer.setVolume(Math.round(state.volume * 100));
+      if (state.isMuted) state.ytPlayer.mute();
+      else state.ytPlayer.unMute();
     }
-    if (state.htmlAudio) state.htmlAudio.volume = state.isMuted ? 0 : state.volume;
   });
 
   const modal = document.getElementById('advertise-modal');

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Clock,
   Disc3,
+  ExternalLink,
   Heart,
   ListMusic,
   Pause,
@@ -20,7 +21,6 @@ import {
   type PlaylistItem,
   type ScheduledSlot,
 } from './lib/broadcastEngine';
-import { RomanticSynthEngine } from './lib/romanticSynth';
 import { AudioVisualizer } from './components/AudioVisualizer';
 import { AdSlot } from './components/AdSlot';
 import { AdvertiseModal } from './components/AdvertiseModal';
@@ -29,7 +29,7 @@ import { SharePanel } from './components/SharePanel';
 
 type EraFilter = 'all' | '70s' | '80s' | '90s' | 'spots';
 
-const STORAGE_KEY = 'love_classics_custom_playlist_v1';
+const STORAGE_KEY = 'love_romanticas_playlist_v1';
 
 interface YTPlayerInstance {
   destroy: () => void;
@@ -110,18 +110,12 @@ export default function App() {
   const [isMuted, setIsMuted] = useState(false);
   const [isAdvertiseOpen, setIsAdvertiseOpen] = useState(false);
   const [isPlaylistEditorOpen, setIsPlaylistEditorOpen] = useState(false);
-  const [playbackNotice, setPlaybackNotice] = useState<string | null>(null);
+  const [embedBlocked, setEmbedBlocked] = useState(false);
   const [eraFilter, setEraFilter] = useState<EraFilter>('all');
   const [selectedArchiveItem, setSelectedArchiveItem] = useState<PlaylistItem | null>(null);
 
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const gainNodeRef = useRef<GainNode | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const synthRef = useRef<RomanticSynthEngine | null>(null);
-  const htmlAudioRef = useRef<HTMLAudioElement | null>(null);
   const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
   const ytMountRef = useRef<HTMLDivElement | null>(null);
-  const mediaSourceConnectedRef = useRef(false);
   const activeSlotIndexRef = useRef<number | null>(null);
 
   const applyPlaylistData = useCallback((data: PlaylistData) => {
@@ -205,39 +199,7 @@ export default function App() {
     return () => window.clearInterval(id);
   }, [schedule]);
 
-  // Garante inicialização do contexto Web Audio e dos nós de ganho/análise
-  const ensureAudioGraph = useCallback(() => {
-    if (!audioCtxRef.current) {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new AudioCtx();
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.82;
-
-      const gain = ctx.createGain();
-      gain.gain.value = isMuted ? 0 : volume;
-
-      analyser.connect(gain);
-      gain.connect(ctx.destination);
-
-      audioCtxRef.current = ctx;
-      analyserRef.current = analyser;
-      gainNodeRef.current = gain;
-      synthRef.current = new RomanticSynthEngine(ctx, analyser);
-    }
-
-    if (audioCtxRef.current.state === 'suspended') {
-      void audioCtxRef.current.resume();
-    }
-  }, [isMuted, volume]);
-
-  const stopAllAudio = useCallback(() => {
-    synthRef.current?.stop();
-    if (htmlAudioRef.current) {
-      htmlAudioRef.current.pause();
-    }
+  const stopYouTubePlayer = useCallback(() => {
     if (ytPlayerRef.current) {
       try {
         ytPlayerRef.current.destroy();
@@ -245,6 +207,9 @@ export default function App() {
         // Ignora erro de destruição
       }
       ytPlayerRef.current = null;
+    }
+    if (ytMountRef.current) {
+      ytMountRef.current.innerHTML = '';
     }
   }, []);
 
@@ -268,130 +233,48 @@ export default function App() {
 
   const startSlotPlayback = useCallback(
     (slot: ScheduledSlot, elapsedInSlot: number) => {
-      ensureAudioGraph();
-      const synth = synthRef.current;
-      const analyser = analyserRef.current;
-      const ctx = audioCtxRef.current;
-      if (!ctx || !analyser || !synth) return;
+      stopYouTubePlayer();
+      setEmbedBlocked(false);
 
-      stopAllAudio();
-      setPlaybackNotice(null);
-
-      const item = slot.item;
-      const hasExternalUrl = Boolean(item.audioUrl && item.audioUrl.trim().length > 0);
-      const hasYoutubeId = Boolean(item.youtubeId && item.youtubeId.trim().length > 0);
-
-      // 1. Se possuir YouTube Oficial configurado (sem audioUrl MP3 prioritário)
-      if (!hasExternalUrl && hasYoutubeId && item.youtubeId) {
-        const targetId = item.youtubeId;
-        void loadYouTubeApi().then(() => {
-          if (!ytMountRef.current || !window.YT?.Player) return;
-          ytMountRef.current.innerHTML = '';
-          const inner = document.createElement('div');
-          ytMountRef.current.appendChild(inner);
-
-          ytPlayerRef.current = new window.YT.Player(inner, {
-            videoId: targetId,
-            playerVars: {
-              autoplay: 1,
-              controls: 0,
-              modestbranding: 1,
-              rel: 0,
-              start: Math.floor(elapsedInSlot),
-              origin: window.location.origin,
-            },
-            events: {
-              onReady: ({ target }) => {
-                target.setVolume(Math.round(volume * 100));
-                if (isMuted) target.mute();
-                else target.unMute();
-                target.seekTo(elapsedInSlot, true);
-                target.playVideo();
-              },
-              onError: () => {
-                setPlaybackNotice(
-                  'Este vídeo não permite incorporação externa; reproduzindo áudio reserva.',
-                );
-                synth.start(
-                  item.synthProfile || {
-                    style: 'sax_soul',
-                    bpm: 68,
-                    chords: ['Cmaj7', 'Am7', 'Dm9', 'G13'],
-                  },
-                  elapsedInSlot,
-                );
-              },
-            },
-          });
-        });
+      const videoId = slot.item.youtubeId?.trim();
+      if (!videoId) {
+        // Vinheta ou espaço comercial visual sem vídeo anexado
         return;
       }
 
-      if (!hasExternalUrl) {
-        synth.start(
-          item.synthProfile || {
-            style: item.type === 'jingle' ? 'station_jingle' : 'sax_soul',
-            bpm: 68,
-            chords: ['Cmaj7', 'Am7', 'Dm9', 'G13'],
+      void loadYouTubeApi().then(() => {
+        if (!ytMountRef.current || !window.YT?.Player) return;
+        ytMountRef.current.innerHTML = '';
+        const inner = document.createElement('div');
+        ytMountRef.current.appendChild(inner);
+
+        ytPlayerRef.current = new window.YT.Player(inner, {
+          videoId,
+          playerVars: {
+            autoplay: 1,
+            controls: 1,
+            modestbranding: 1,
+            rel: 0,
+            playsinline: 1,
+            start: Math.floor(elapsedInSlot),
+            origin: window.location.origin,
           },
-          elapsedInSlot,
-        );
-        return;
-      }
-
-      // 2. Reprodução real de MP3 externo sincronizado ao segundo exato da programação
-      if (!htmlAudioRef.current) {
-        htmlAudioRef.current = new Audio();
-        htmlAudioRef.current.preload = 'auto';
-      }
-      const audio = htmlAudioRef.current;
-      audio.crossOrigin = 'anonymous';
-      audio.src = item.audioUrl;
-      audio.volume = isMuted ? 0 : volume;
-
-      if (!mediaSourceConnectedRef.current) {
-        try {
-          const source = ctx.createMediaElementSource(audio);
-          source.connect(analyser);
-          mediaSourceConnectedRef.current = true;
-        } catch {
-          // Segue reproduzindo mesmo se o servidor externo limitar Web Audio CORS
-        }
-      }
-
-      const handleReady = () => {
-        if (Number.isFinite(audio.duration) && audio.duration > 1) {
-          audio.currentTime = Math.min(elapsedInSlot, Math.max(0, audio.duration - 1));
-        }
-        audio.play().catch(() => {
-          synth.start(
-            item.synthProfile || {
-              style: 'sax_soul',
-              bpm: 68,
-              chords: ['Cmaj7', 'Am7', 'Dm9', 'G13'],
+          events: {
+            onReady: ({ target }) => {
+              target.setVolume(Math.round(volume * 100));
+              if (isMuted) target.mute();
+              else target.unMute();
+              target.seekTo(elapsedInSlot, true);
+              target.playVideo();
             },
-            elapsedInSlot,
-          );
-        });
-      };
-
-      const handleError = () => {
-        setPlaybackNotice('Link MP3 indisponível no momento; reproduzindo áudio reserva.');
-        synth.start(
-          item.synthProfile || {
-            style: item.type === 'jingle' ? 'station_jingle' : 'sax_soul',
-            bpm: 68,
-            chords: ['Cmaj7', 'Am7', 'Dm9', 'G13'],
+            onError: () => {
+              setEmbedBlocked(true);
+            },
           },
-          elapsedInSlot,
-        );
-      };
-
-      audio.addEventListener('canplay', handleReady, { once: true });
-      audio.addEventListener('error', handleError, { once: true });
-      audio.load();
+        });
+      });
     },
-    [ensureAudioGraph, isMuted, loadYouTubeApi, stopAllAudio, volume],
+    [isMuted, loadYouTubeApi, stopYouTubePlayer, volume],
   );
 
   // Troca automática de faixa quando o relógio UTC avança para o próximo bloco
@@ -403,23 +286,15 @@ export default function App() {
     }
   }, [isPlaying, liveState, startSlotPlayback]);
 
-  // Atualiza volume e modo mudo em tempo real
+  // Atualiza volume e modo mudo no player do YouTube
   useEffect(() => {
-    const effectiveVol = isMuted ? 0 : volume;
-    if (gainNodeRef.current && audioCtxRef.current) {
-      gainNodeRef.current.gain.setTargetAtTime(effectiveVol, audioCtxRef.current.currentTime, 0.04);
-    }
-    if (htmlAudioRef.current) {
-      htmlAudioRef.current.volume = effectiveVol;
-    }
-    if (ytPlayerRef.current) {
-      try {
-        ytPlayerRef.current.setVolume(Math.round(volume * 100));
-        if (isMuted) ytPlayerRef.current.mute();
-        else ytPlayerRef.current.unMute();
-      } catch {
-        // Ignora se player ainda não estiver pronto
-      }
+    if (!ytPlayerRef.current) return;
+    try {
+      ytPlayerRef.current.setVolume(Math.round(volume * 100));
+      if (isMuted) ytPlayerRef.current.mute();
+      else ytPlayerRef.current.unMute();
+    } catch {
+      // Ignora se player ainda estiver carregando
     }
   }, [isMuted, volume]);
 
@@ -427,14 +302,15 @@ export default function App() {
     if (!liveState) return;
     if (isPlaying) {
       setIsPlaying(false);
+      setEmbedBlocked(false);
       activeSlotIndexRef.current = null;
-      stopAllAudio();
+      stopYouTubePlayer();
     } else {
       setIsPlaying(true);
       activeSlotIndexRef.current = liveState.currentSlot.slotIndex;
       startSlotPlayback(liveState.currentSlot, liveState.elapsedInSlot);
     }
-  }, [isPlaying, liveState, startSlotPlayback, stopAllAudio]);
+  }, [isPlaying, liveState, startSlotPlayback, stopYouTubePlayer]);
 
   // Suporte à Media Session API (tela de bloqueio do celular e controles de mídia do sistema)
   useEffect(() => {
@@ -466,17 +342,12 @@ export default function App() {
     });
   }, [handleTogglePlay, isPlaying, liveState]);
 
-  // Limpeza ao desmontar
   useEffect(() => {
     return () => {
-      stopAllAudio();
-      if (audioCtxRef.current) {
-        void audioCtxRef.current.close();
-      }
+      stopYouTubePlayer();
     };
-  }, [stopAllAudio]);
+  }, [stopYouTubePlayer]);
 
-  // Lista filtrada para a seção Acervo
   const filteredArchive = useMemo(() => {
     if (!playlist) return [];
     const allItems = [...playlist.tracks, ...playlist.jingles, ...playlist.ads];
@@ -487,7 +358,6 @@ export default function App() {
     return [...playlist.jingles, ...playlist.ads];
   }, [eraFilter, playlist]);
 
-  // Calcula o próximo horário UTC previsto de um item do acervo
   const getNextScheduledUtc = useCallback(
     (itemId: string): string => {
       if (!schedule || !liveState) return 'Em rotação';
@@ -511,10 +381,13 @@ export default function App() {
   );
 
   const currentItem = liveState?.currentSlot.item;
+  const currentYoutubeLink = currentItem?.youtubeId
+    ? `https://www.youtube.com/watch?v=${currentItem.youtubeId}`
+    : null;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#080E1E] text-[#F5EFE6]">
-      {/* Barra superior seguindo o contrato de 3 zonas (Marca · Navegação · Ação Principal) */}
+      {/* Barra superior (Marca · Navegação · Ação Principal) */}
       <header className="border-b border-white/10 bg-[#080E1E]/95 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <a
@@ -578,7 +451,6 @@ export default function App() {
 
         {/* Palco Principal Ao Vivo */}
         <section id="ao-vivo" className="relative overflow-hidden py-6 sm:py-10">
-          {/* Atmosfera visual de estúdio vintage */}
           <div className="absolute inset-0 pointer-events-none">
             <img
               src={STATION_CONFIG.heroImage}
@@ -604,9 +476,8 @@ export default function App() {
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                {/* Coluna Esquerda (7 cols): Player Central & Visualizador */}
+                {/* Coluna Esquerda (7 cols): Player Central YouTube & Visualizador */}
                 <div className="lg:col-span-7 rounded-2xl bg-[#0F1833]/92 border border-white/10 shadow-2xl p-5 sm:p-8 space-y-6">
-                  {/* Cabeçalho editorial sem pills */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                     <div className="flex items-center gap-2 text-xs text-[#D4A853] font-medium">
                       <Radio className="w-4 h-4 shrink-0" />
@@ -623,10 +494,9 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Capa + Informações da Faixa Atual */}
+                  {/* Capa / Player YouTube + Informações da Faixa Atual */}
                   <div className="flex flex-col sm:flex-row items-center sm:items-stretch gap-6">
-                    <div className="relative w-44 h-44 sm:w-48 sm:h-48 shrink-0">
-                      {/* Disco de vinil sutil emergindo atrás da capa */}
+                    <div className="relative w-52 h-44 sm:w-56 sm:h-48 shrink-0">
                       <div
                         className={`hidden sm:block absolute top-2 -right-5 w-44 h-44 rounded-full bg-gradient-to-br from-[#141418] via-[#26262d] to-[#0a0a0d] border border-white/10 shadow-xl ${
                           isPlaying ? 'animate-vinyl-slow' : 'animate-vinyl-paused'
@@ -638,8 +508,11 @@ export default function App() {
                       </div>
 
                       <div className="relative z-10 w-full h-full rounded-xl overflow-hidden border border-[#D4A853]/25 shadow-xl bg-[#080E1E]">
-                        {isPlaying && currentItem.youtubeId && !currentItem.audioUrl ? (
-                          <div ref={ytMountRef} className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full" />
+                        {isPlaying && currentItem.youtubeId && !embedBlocked ? (
+                          <div
+                            ref={ytMountRef}
+                            className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full"
+                          />
                         ) : (
                           <CoverArtwork
                             src={currentItem.cover}
@@ -677,8 +550,31 @@ export default function App() {
                             {currentItem.note}
                           </p>
                         )}
-                        {playbackNotice && (
-                          <p className="text-xs text-[#D4A853] pt-1">{playbackNotice}</p>
+
+                        {embedBlocked && currentYoutubeLink && (
+                          <div className="pt-2 space-y-2">
+                            <p className="text-xs text-[#F2B880]">
+                              Este vídeo bloqueou reprodução incorporada fora do YouTube.
+                            </p>
+                            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                              <a
+                                href={currentYoutubeLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#D4A853] text-[#080E1E] text-xs font-semibold inline-flex items-center gap-1.5"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                                Abrir no YouTube
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => setIsPlaylistEditorOpen(true)}
+                                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-white/10 text-xs text-[#F5EFE6]"
+                              >
+                                Trocar link
+                              </button>
+                            </div>
+                          </div>
                         )}
                       </div>
 
@@ -696,9 +592,9 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Visualizador Web Audio API */}
+                  {/* Visualizador de Ondas */}
                   <div className="pt-1">
-                    <AudioVisualizer analyser={analyserRef.current} isPlaying={isPlaying} />
+                    <AudioVisualizer isPlaying={isPlaying} />
                   </div>
 
                   {/* Barra de Progresso Ao Vivo */}
@@ -726,7 +622,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Controles Principais: Play/Pause, Volume e Compartilhar */}
+                  {/* Controles Principais */}
                   <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-5">
                     <div className="flex items-center gap-4 w-full sm:w-auto justify-center sm:justify-start">
                       <button
@@ -782,7 +678,6 @@ export default function App() {
 
                 {/* Coluna Direita (5 cols): A Seguir, Tocou Recentemente e Banner 300x250 */}
                 <div className="lg:col-span-5 space-y-6">
-                  {/* A Seguir */}
                   <div className="rounded-2xl bg-[#0F1833]/90 border border-white/10 p-5 space-y-4">
                     <div className="flex items-center justify-between border-b border-white/10 pb-3">
                       <h2 className="font-serif text-lg font-semibold text-[#F5EFE6]">
@@ -823,7 +718,6 @@ export default function App() {
                     </ul>
                   </div>
 
-                  {/* Tocou Recentemente (3 últimas faixas) */}
                   <div className="rounded-2xl bg-[#0F1833]/90 border border-white/10 p-5 space-y-4">
                     <div className="flex items-center justify-between border-b border-white/10 pb-3">
                       <h2 className="font-serif text-lg font-semibold text-[#F5EFE6]">
@@ -858,7 +752,6 @@ export default function App() {
                     </ul>
                   </div>
 
-                  {/* Espaço Publicitário 2: Lateral / Abaixo do Player (300x250) */}
                   <div id="patrocinio" className="pt-1">
                     <AdSlot
                       variant="rectangle"
@@ -881,38 +774,38 @@ export default function App() {
                 Programação Sincronizada pelo Relógio Global
               </h2>
               <p className="text-sm text-[#A5B1CC] leading-relaxed">
-                Todos os ouvintes conectados escutam exatamente a mesma música no mesmo segundo, sem servidores de streaming pagos e com rotação automática de vinhetas e intervalos comerciais.
+                Todos os ouvintes conectados escutam exatamente o mesmo clássico do YouTube no mesmo segundo, sem servidores pagos de streaming.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="rounded-2xl bg-[#101A36] border border-white/10 p-6 space-y-2">
-                <p className="text-xs font-medium text-[#D4A853]">01. Sequência Romântica</p>
+                <p className="text-xs font-medium text-[#D4A853]">01. Grandes Sucessos</p>
                 <h3 className="font-serif text-lg font-semibold text-[#F5EFE6]">
-                  Blocos de 3 Clássicos
+                  Clássicos 70, 80 & 90
                 </h3>
                 <p className="text-sm text-[#A5B1CC] leading-relaxed">
-                  Baladas dos anos 70, 80 e 90, smooth jazz e acústicos selecionados em sequência ininterrupta.
+                  Reprodução direta a partir de links compartilhados do YouTube em sequência romântica contínua.
                 </p>
               </div>
 
               <div className="rounded-2xl bg-[#101A36] border border-white/10 p-6 space-y-2">
-                <p className="text-xs font-medium text-[#D4A853]">02. Identidade Sonora</p>
+                <p className="text-xs font-medium text-[#D4A853]">02. Identidade da Rádio</p>
                 <h3 className="font-serif text-lg font-semibold text-[#F5EFE6]">
-                  Vinhetas da Emissora
+                  Vinhetas Programadas
                 </h3>
                 <p className="text-sm text-[#A5B1CC] leading-relaxed">
-                  Vinhetas curtas intercaladas automaticamente entre os blocos musicais para manter a identidade da rádio.
+                  Blocos automáticos de identificação da {STATION_CONFIG.name} entre sequências musicais.
                 </p>
               </div>
 
               <div className="rounded-2xl bg-[#101A36] border border-white/10 p-6 space-y-2">
-                <p className="text-xs font-medium text-[#D4A853]">03. Monetização em Áudio</p>
+                <p className="text-xs font-medium text-[#D4A853]">03. Monetização Pronta</p>
                 <h3 className="font-serif text-lg font-semibold text-[#F5EFE6]">
-                  Comerciais a Cada 30 Min
+                  Espaços de 30 Minutos
                 </h3>
                 <p className="text-sm text-[#A5B1CC] leading-relaxed">
-                  A cada 30 minutos de programação, um espaço comercial em áudio é aberto automaticamente para patrocinadores.
+                  A cada 30 minutos a grade exibe o intervalo comercial para patrocinadores da emissora.
                 </p>
               </div>
             </div>
@@ -924,14 +817,13 @@ export default function App() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="space-y-1.5">
-                <p className="text-xs font-medium text-[#D4A853]">Curadoria Livre de Direitos</p>
+                <p className="text-xs font-medium text-[#D4A853]">Links Compartilhados do YouTube</p>
                 <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#F5EFE6]">
                   Acervo em Rotação
                 </h2>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                {/* Botões de filtro interativos */}
                 <div
                   role="tablist"
                   aria-label="Filtrar acervo por década ou formato"
@@ -969,13 +861,12 @@ export default function App() {
                   className="min-h-[44px] px-4 py-2 rounded-xl bg-[#4A192C] hover:bg-[#5E2038] border border-[#D4A853]/30 text-xs font-medium text-[#F5EFE6] inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
                 >
                   <ListMusic className="w-4 h-4 text-[#D4A853]" />
-                  Personalizar Acervo (MP3 / YouTube)
+                  Adicionar Links do YouTube
                 </button>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Lista de faixas */}
               <div className="lg:col-span-8 rounded-2xl bg-[#0F1833]/85 border border-white/10 divide-y divide-white/10">
                 {filteredArchive.map((item) => {
                   const isLiveNow = currentItem?.id === item.id;
@@ -1023,7 +914,6 @@ export default function App() {
                 })}
               </div>
 
-              {/* Detalhe da Faixa Selecionada */}
               <div className="lg:col-span-4 rounded-2xl bg-[#101A36] border border-white/10 p-6 space-y-4">
                 {selectedArchiveItem ? (
                   <>
@@ -1047,6 +937,17 @@ export default function App() {
                       <p className="text-xs text-[#A5B1CC] leading-relaxed">
                         {selectedArchiveItem.note}
                       </p>
+                    )}
+                    {selectedArchiveItem.youtubeId && (
+                      <a
+                        href={`https://www.youtube.com/watch?v=${selectedArchiveItem.youtubeId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs text-[#D4A853] hover:underline"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        Ver vídeo no YouTube
+                      </a>
                     )}
                     <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-[#9AA6C2]">
                       <span>Próxima execução</span>

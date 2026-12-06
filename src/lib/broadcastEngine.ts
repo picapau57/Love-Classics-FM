@@ -1,18 +1,5 @@
 export type BroadcastItemType = 'music' | 'jingle' | 'ad';
 
-export type SynthStyle =
-  | 'sax_soul'
-  | 'velvet_piano'
-  | 'acoustic_serenade'
-  | 'station_jingle'
-  | 'ad_bed';
-
-export interface SynthProfile {
-  style: SynthStyle;
-  bpm: number;
-  chords: string[];
-}
-
 export interface PlaylistItem {
   id: string;
   type: BroadcastItemType;
@@ -23,10 +10,9 @@ export interface PlaylistItem {
   genre: string;
   duration: number;
   cover: string;
-  audioUrl: string;
-  youtubeId?: string;
+  youtubeId: string;
+  youtubeUrl?: string;
   note?: string;
-  synthProfile?: SynthProfile;
 }
 
 export interface PlaylistData {
@@ -66,10 +52,10 @@ export interface LiveBroadcastState {
 }
 
 /**
- * Monta um ciclo determinístico de programação que intercala:
+ * Monta um ciclo determinístico de programação 24h usando links do YouTube:
  * - 3 faixas musicais seguidas
- * - 1 vinheta oficial da rádio
- * - A cada 30 minutos acumulados, 1 espaço comercial/anúncio + vinheta de retorno
+ * - 1 vinheta oficial da rádio (quando possuir youtubeId ou intervalo visual)
+ * - A cada 30 minutos acumulados, 1 espaço comercial/anúncio
  */
 export function buildBroadcastCycle(playlist: PlaylistData): {
   slots: ScheduledSlot[];
@@ -99,7 +85,6 @@ export function buildBroadcastCycle(playlist: PlaylistData): {
     elapsedSinceAd += item.duration;
   };
 
-  // Repetimos o catálogo 2 vezes para garantir ciclo amplo (~75 min) com múltiplos blocos comerciais de 30 min
   const passes = tracks.length < 8 ? 3 : 2;
 
   for (let p = 0; p < passes; p++) {
@@ -145,8 +130,7 @@ function formatUtcHourMinuteFromEpochSec(epochSec: number): string {
 }
 
 /**
- * Calcula exatamente qual faixa está tocando no segundo UTC atual.
- * Todos os ouvintes em qualquer lugar do mundo recebem exatamente o mesmo estado.
+ * Calcula exatamente qual faixa do YouTube está no ar no segundo UTC atual.
  */
 export function getLiveBroadcastState(
   slots: ScheduledSlot[],
@@ -176,7 +160,6 @@ export function getLiveBroadcastState(
 
   const currentSlotStartEpoch = epochSec - elapsedInSlot;
 
-  // Últimas 3 faixas executadas (da mais recente para a mais antiga)
   const recentSlots: TimedSlotSnapshot[] = [];
   let backEpoch = currentSlotStartEpoch;
   for (let k = 1; k <= 3; k++) {
@@ -189,7 +172,6 @@ export function getLiveBroadcastState(
     });
   }
 
-  // Próximas 3 faixas programadas
   const upNextSlots: TimedSlotSnapshot[] = [];
   let forwardEpoch = currentSlotStartEpoch + currentSlot.item.duration;
   let startsIn = remainingInSlot;

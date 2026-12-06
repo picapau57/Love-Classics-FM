@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Love Classics FM — Rádio 24h de Clássicos Românticos</title>
+    <title>Love Românticas FM — Rádio 24h de Clássicos Românticos</title>
     <meta
       name="description"
-      content="Rádio online 24h gratuita dedicada aos clássicos internacionais românticos dos anos 70, 80 e 90, com transmissão sincronizada via relógio UTC."
+      content="Love Românticas FM: rádio online 24h dedicada aos grandes sucessos românticos dos anos 70, 80 e 90 via links compartilhados do YouTube em sincronia UTC."
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,11 +18,10 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body class="bg-[#080E1E] text-[#F5EFE6] antialiased min-h-screen flex flex-col">
-    <!-- Barra Superior (3 zonas) -->
     <header class="border-b border-white/10 bg-[#080E1E]/95 backdrop-blur-md sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
         <a href="#ao-vivo" class="font-display text-xl font-semibold text-[#F5EFE6] whitespace-nowrap shrink-0" id="brand-name">
-          Love Classics FM
+          Love Românticas FM
         </a>
         <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-[#B8C2D9]">
           <a href="#ao-vivo" class="hover:text-[#D4A853] transition-colors whitespace-nowrap">Ao Vivo</a>
@@ -40,12 +39,11 @@
     </header>
 
     <main class="flex-1">
-      <!-- Espaço Publicitário 1: Topo 728x90 -->
       <section class="px-4 sm:px-6 pt-5 pb-2 max-w-6xl mx-auto">
         <aside class="ad-slot-leaderboard max-w-[728px] min-h-[76px] mx-auto rounded-xl bg-[#0D1630]/80 border border-dashed border-[#D4A853]/20 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="text-center sm:text-left">
             <p class="text-[11px] uppercase tracking-wider text-[#8E9BB8]">Espaço Publicitário · Topo (728×90)</p>
-            <p class="text-xs sm:text-sm text-[#D7DFEE]">Pronto para Google AdSense ou patrocínio direto</p>
+            <p class="text-xs sm:text-sm text-[#D7DFEE]">Pronto para Google AdSense ou patrocínio direto na Love Românticas FM</p>
           </div>
           <button type="button" class="open-ad-modal min-h-[40px] px-4 py-2 text-xs font-medium text-[#D4A853] border border-[#D4A853]/35 rounded-lg hover:bg-[#D4A853]/10 whitespace-nowrap">
             Anunciar aqui
@@ -53,7 +51,6 @@
         </aside>
       </section>
 
-      <!-- Player Principal -->
       <section id="ao-vivo" class="py-8 max-w-6xl mx-auto px-4 sm:px-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div class="lg:col-span-7 rounded-2xl bg-[#0F1833] border border-white/10 shadow-2xl p-6 sm:p-8 space-y-6">
@@ -63,8 +60,9 @@
             </div>
 
             <div class="flex flex-col sm:flex-row items-center gap-6">
-              <div class="w-44 h-44 rounded-xl overflow-hidden border border-[#D4A853]/25 bg-[#080E1E] shrink-0">
+              <div class="w-52 h-44 rounded-xl overflow-hidden border border-[#D4A853]/25 bg-[#080E1E] shrink-0 relative">
                 <img id="track-cover" src="" alt="Capa da faixa atual" class="w-full h-full object-cover" />
+                <div id="yt-player-mount" class="hidden absolute inset-0 w-full h-full"></div>
               </div>
               <div class="flex-1 text-center sm:text-left space-y-2 min-w-0">
                 <p id="track-meta" class="text-xs text-[#D4A853] font-medium">Anos 80 · Balada</p>
@@ -73,13 +71,10 @@
                 </h1>
                 <p id="track-artist" class="text-base text-[#D7DFEE] font-medium">—</p>
                 <p id="track-note" class="text-xs text-[#9AA6C2] leading-relaxed"></p>
+                <p id="yt-error-msg" class="hidden text-xs text-[#F2B880]"></p>
               </div>
             </div>
 
-            <!-- Visualizador Web Audio API -->
-            <canvas id="visualizer-canvas" class="w-full h-12 block"></canvas>
-
-            <!-- Barra de Progresso -->
             <div class="space-y-2">
               <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
                 <div id="progress-fill" class="h-full rounded-full bg-gradient-to-r from-[#8C2D46] via-[#D4A853] to-[#F2CA7B] w-0"></div>
@@ -91,7 +86,6 @@
               </div>
             </div>
 
-            <!-- Controles -->
             <div class="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div class="flex items-center gap-4">
                 <button
@@ -135,7 +129,6 @@
             </div>
           </div>
 
-          <!-- Coluna Direita: A Seguir, Tocou Recentemente e Banner 300x250 -->
           <div class="lg:col-span-5 space-y-6">
             <div class="rounded-2xl bg-[#0F1833] border border-white/10 p-5 space-y-3">
               <h2 class="font-display text-lg font-semibold border-b border-white/10 pb-2">A Seguir</h2>
@@ -147,10 +140,9 @@
               <ul id="recent-list" class="divide-y divide-white/10 text-sm"></ul>
             </div>
 
-            <!-- Espaço Publicitário 2: Lateral 300x250 -->
             <aside id="patrocinio" class="w-full max-w-[300px] h-[250px] mx-auto rounded-2xl bg-[#0D1630]/85 border border-dashed border-[#D4A853]/25 p-5 flex flex-col items-center justify-between text-center">
               <span class="text-[11px] uppercase tracking-wider text-[#8E9BB8]">Publicidade · 300×250</span>
-              <p class="font-display text-base text-[#F5EFE6]">Sua marca nos Clássicos do Romance</p>
+              <p class="font-display text-base text-[#F5EFE6]">Sua marca na Love Românticas FM</p>
               <button type="button" class="open-ad-modal min-h-[40px] px-4 py-2 text-xs font-medium text-[#D4A853] border border-[#D4A853]/35 rounded-lg hover:bg-[#D4A853]/10">
                 Reservar espaço
               </button>
@@ -159,13 +151,12 @@
         </div>
       </section>
 
-      <!-- Bloco Informativo -->
       <section id="programacao" class="border-t border-white/10 bg-[#0B1226] py-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="rounded-2xl bg-[#101A36] border border-white/10 p-6">
-            <p class="text-xs text-[#D4A853] font-medium mb-1">01. Sequência Romântica</p>
-            <h3 class="font-display text-lg font-semibold mb-2">Blocos de 3 Clássicos</h3>
-            <p class="text-sm text-[#A5B1CC]">Baladas internacionais dos anos 70, 80 e 90 em sequência sincronizada via UTC.</p>
+            <p class="text-xs text-[#D4A853] font-medium mb-1">01. Grandes Clássicos</p>
+            <h3 class="font-display text-lg font-semibold mb-2">Sucessos 70, 80 e 90</h3>
+            <p class="text-sm text-[#A5B1CC]">Reprodução sincronizada por links compartilhados do YouTube via relógio UTC.</p>
           </div>
           <div class="rounded-2xl bg-[#101A36] border border-white/10 p-6">
             <p class="text-xs text-[#D4A853] font-medium mb-1">02. Identidade Sonora</p>
@@ -180,7 +171,6 @@
         </div>
       </section>
 
-      <!-- Espaço Publicitário 3: Rodapé 728x90 -->
       <section class="px-4 sm:px-6 py-8 max-w-6xl mx-auto">
         <aside class="max-w-[728px] min-h-[76px] mx-auto rounded-xl bg-[#0D1630]/80 border border-dashed border-[#D4A853]/20 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div>
@@ -196,14 +186,13 @@
 
     <footer class="border-t border-white/10 bg-[#060B17] py-6">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8E9BB8]">
-        <span>Love Classics FM — Clássicos Internacionais Românticos 24h</span>
+        <span>Love Românticas FM — Grandes Clássicos Românticos 24h</span>
         <button type="button" class="open-ad-modal text-[#D4A853] hover:underline font-medium">
           Anuncie na Rádio
         </button>
       </div>
     </footer>
 
-    <!-- Modal Anuncie na Rádio -->
     <div id="advertise-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
       <div class="w-full max-w-md rounded-2xl bg-[#0D152B] border border-[#D4A853]/25 p-6 space-y-4">
         <div class="flex items-center justify-between">
@@ -211,11 +200,11 @@
           <button type="button" id="btn-close-modal" class="px-3 py-1 rounded-lg bg-white/10 text-sm">Fechar</button>
         </div>
         <p class="text-sm text-[#B8C2D9]">
-          Divulgue sua marca nos intervalos de 30 minutos em áudio ou nos banners 728×90 e 300×250.
+          Divulgue sua marca nos intervalos de 30 minutos ou nos banners 728×90 e 300×250 da Love Românticas FM.
         </p>
         <div class="flex flex-col gap-3">
           <a
-            href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Gostaria%20de%20anunciar%20na%20Love%20Classics%20FM."
+            href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Gostaria%20de%20anunciar%20na%20Love%20Rom%C3%A2nticas%20FM."
             target="_blank"
             rel="noopener noreferrer"
             class="min-h-[44px] rounded-xl bg-[#D4A853] text-[#080E1E] font-semibold text-sm flex items-center justify-center"
@@ -223,10 +212,10 @@
             Falar pelo WhatsApp
           </a>
           <a
-            href="mailto:comercial@loveclassicsfm.com.br?subject=Anunciar%20na%20Love%20Classics%20FM"
+            href="mailto:comercial@loveromanticasfm.com.br?subject=Anunciar%20na%20Love%20Rom%C3%A2nticas%20FM"
             class="min-h-[44px] rounded-xl bg-white/5 border border-white/15 text-[#F5EFE6] text-sm flex items-center justify-center"
           >
-            comercial@loveclassicsfm.com.br
+            comercial@loveromanticasfm.com.br
           </a>
         </div>
       </div>

@@ -1,6 +1,6 @@
 {
   "station": {
-    "name": "Love Classics FM",
+    "name": "Love Românticas FM",
     "tracksPerJingle": 3,
     "adIntervalMinutes": 30
   },
@@ -8,55 +8,52 @@
     {
       "id": "track-01",
       "type": "music",
-      "title": "Midnight Avenue in Paris",
-      "artist": "Jean-Luc Moreau Quartet",
-      "year": "1978",
+      "title": "How Deep Is Your Love",
+      "artist": "Bee Gees",
+      "year": "1977",
       "era": "Anos 70",
-      "genre": "Smooth Saxophone Soul",
-      "duration": 214,
+      "genre": "Classic Romantic Pop",
+      "duration": 243,
       "cover": "../src/assets/images/cover_midnight_sax_1796505440131.jpg",
-      "audioUrl": "",
-      "note": "Substitua audioUrl pelo link direto .mp3 gratuito do Pixabay ou Internet Archive."
+      "youtubeId": "XpqqjU7u5Yc"
     },
     {
       "id": "track-02",
       "type": "music",
-      "title": "Candlelight on Bourbon Keys",
-      "artist": "Claire & The Velvet Strings",
+      "title": "Careless Whisper",
+      "artist": "George Michael",
       "year": "1984",
       "era": "Anos 80",
-      "genre": "Piano Ballad",
-      "duration": 228,
-      "cover": "../src/assets/images/cover_velvet_piano_1796505441334.jpg",
-      "audioUrl": "",
-      "note": "Balada intimista de piano estilo anos 80."
+      "genre": "80s Soul Ballad",
+      "duration": 300,
+      "cover": "../src/assets/images/cover_midnight_sax_1796505440131.jpg",
+      "youtubeId": "izGwDsrQ1eQ"
     },
     {
       "id": "track-03",
       "type": "music",
-      "title": "Autumn Window Serenade",
-      "artist": "David Gallagher",
-      "year": "1993",
+      "title": "It Must Have Been Love",
+      "artist": "Roxette",
+      "year": "1990",
       "era": "Anos 90",
-      "genre": "Acoustic Ballad",
-      "duration": 196,
-      "cover": "../src/assets/images/cover_golden_acoustic_1796505441311.jpg",
-      "audioUrl": "",
-      "note": "Violão acústico dedilhado clássico dos anos 90."
+      "genre": "90s Power Ballad",
+      "duration": 258,
+      "cover": "../src/assets/images/cover_velvet_piano_1796505441334.jpg",
+      "youtubeId": "k2C5TjS2sh4"
     }
   ],
   "jingles": [
     {
       "id": "jingle-01",
       "type": "jingle",
-      "title": "Vinheta · Love Classics FM",
-      "artist": "Você está ouvindo os Clássicos do Romance",
+      "title": "Vinheta · Love Românticas FM",
+      "artist": "Os maiores clássicos românticos dos anos 70, 80 e 90",
       "year": "Ao Vivo",
       "era": "Vinheta Oficial",
       "genre": "Identificação da Emissora",
-      "duration": 10,
+      "duration": 8,
       "cover": "../src/assets/images/cover_station_jingle_1796505441272.jpg",
-      "audioUrl": ""
+      "youtubeId": ""
     }
   ],
   "ads": [
@@ -64,13 +61,13 @@
       "id": "ad-01",
       "type": "ad",
       "title": "Espaço Comercial · Anuncie Aqui",
-      "artist": "Patrocínio Local Love Classics FM",
+      "artist": "Patrocínio Local Love Românticas FM",
       "year": "Bloco 30 min",
       "era": "Comercial",
       "genre": "Intervalo Patrocinado",
-      "duration": 18,
+      "duration": 12,
       "cover": "../src/assets/images/cover_station_jingle_1796505441272.jpg",
-      "audioUrl": ""
+      "youtubeId": ""
     }
   ]
 }

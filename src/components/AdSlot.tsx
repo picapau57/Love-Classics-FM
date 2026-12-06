@@ -59,7 +59,7 @@ export function AdSlot({ variant, slotName, onAdvertiseClick }: AdSlotProps) {
             Espaço Publicitário · {slotName} (728×90 / 320×50)
           </p>
           <p className="text-xs sm:text-sm text-[#D7DFEE]">
-            Pronto para Google AdSense ou patrocínio direto na Love Classics FM
+            Pronto para Google AdSense ou patrocínio direto na Love Românticas FM
           </p>
         </div>
       </div>

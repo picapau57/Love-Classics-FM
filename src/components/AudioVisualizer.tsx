@@ -1,16 +1,14 @@
 import { useEffect, useRef } from 'react';
 
 interface AudioVisualizerProps {
-  analyser: AnalyserNode | null;
   isPlaying: boolean;
 }
 
 /**
- * Visualizador de espectro sonoro via Web Audio API + Canvas.
- * Mantém animação suave com fallback harmônico caso um stream MP3 externo
- * esteja tocando sem cabeçalhos CORS.
+ * Visualizador de ondas sonoras para o player ao vivo.
+ * Anima suavemente quando a transmissão do YouTube está tocando e recolhe ao pausar.
  */
-export function AudioVisualizer({ analyser, isPlaying }: AudioVisualizerProps) {
+export function AudioVisualizer({ isPlaying }: AudioVisualizerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -22,7 +20,6 @@ export function AudioVisualizer({ analyser, isPlaying }: AudioVisualizerProps) {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const barCount = 44;
     const smoothed = new Float32Array(barCount);
-    const freqData = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
 
     let rafId = 0;
     let phase = 0;
@@ -43,17 +40,6 @@ export function AudioVisualizer({ analyser, isPlaying }: AudioVisualizerProps) {
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      let hasLiveSignal = false;
-      if (isPlaying && analyser && freqData) {
-        analyser.getByteFrequencyData(freqData);
-        for (let i = 0; i < Math.min(freqData.length, 32); i++) {
-          if (freqData[i] > 2) {
-            hasLiveSignal = true;
-            break;
-          }
-        }
-      }
-
       phase += 0.045;
       const gap = Math.max(2 * dpr, w / (barCount * 3.1));
       const barWidth = (w - gap * (barCount - 1)) / barCount;
@@ -62,19 +48,10 @@ export function AudioVisualizer({ analyser, isPlaying }: AudioVisualizerProps) {
         let target = 0.06;
 
         if (isPlaying && !prefersReducedMotion) {
-          if (hasLiveSignal && freqData) {
-            const binIndex = Math.floor((i / barCount) * Math.min(freqData.length * 0.65, 64));
-            const normalized = freqData[binIndex] / 255;
-            // Enfatiza frequências musicais médias e suaves
-            const envelope = 0.55 + 0.45 * Math.sin((i / barCount) * Math.PI);
-            target = Math.max(0.1, normalized * envelope);
-          } else {
-            // Fallback orgânico quando a mídia externa não expõe FFT via CORS
-            const waveA = Math.sin(phase * 1.4 + i * 0.28) * 0.25;
-            const waveB = Math.cos(phase * 0.8 - i * 0.17) * 0.18;
-            const envelope = Math.sin((i / barCount) * Math.PI);
-            target = Math.max(0.12, (0.36 + waveA + waveB) * (0.45 + 0.55 * envelope));
-          }
+          const waveA = Math.sin(phase * 1.35 + i * 0.28) * 0.24;
+          const waveB = Math.cos(phase * 0.85 - i * 0.19) * 0.18;
+          const envelope = Math.sin((i / barCount) * Math.PI);
+          target = Math.max(0.12, (0.38 + waveA + waveB) * (0.45 + 0.55 * envelope));
         } else if (isPlaying && prefersReducedMotion) {
           target = 0.28 + 0.12 * Math.sin((i / barCount) * Math.PI);
         }
@@ -102,7 +79,7 @@ export function AudioVisualizer({ analyser, isPlaying }: AudioVisualizerProps) {
 
     rafId = window.requestAnimationFrame(render);
     return () => window.cancelAnimationFrame(rafId);
-  }, [analyser, isPlaying]);
+  }, [isPlaying]);
 
   return (
     <div className="w-full" aria-hidden="true">
