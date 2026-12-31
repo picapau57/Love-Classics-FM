@@ -1122,6 +1122,15 @@ export default function App() {
             >
               Anuncie na Rádio
             </button>
+            <a href="/sobre.html" className="hover:text-[#F5EFE6] transition-colors whitespace-nowrap">
+              Sobre
+            </a>
+            <a href="/contato.html" className="hover:text-[#F5EFE6] transition-colors whitespace-nowrap">
+              Contato
+            </a>
+            <a href="/privacidade.html" className="hover:text-[#F5EFE6] transition-colors whitespace-nowrap">
+              Privacidade
+            </a>
             <a href="#ao-vivo" className="hover:text-[#F5EFE6] transition-colors whitespace-nowrap">
               Voltar ao topo
             </a>
