@@ -15,9 +15,8 @@ export const STATION_CONFIG = {
     jingle: '/src/assets/images/cover_station_jingle_1796505441272.jpg',
   },
   advertise: {
-    whatsappNumber: '5511999999999',
-    whatsappDisplay: '+55 (11) 99999-9999',
-    email: 'comercial@loveromanticasfm.com.br',
+    whatsappNumber: '5562985756881',
+    whatsappDisplay: '+55 (62) 98575-6881',
     mediaKitNote: 'Inserções a cada 30 minutos + banners 728×90 e 300×250.',
   },
 } as const;
