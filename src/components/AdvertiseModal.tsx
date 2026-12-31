@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, Mail, MessageCircle, X } from 'lucide-react';
+import { CheckCircle2, MessageCircle, X } from 'lucide-react';
 import { STATION_CONFIG } from '../config/station';
 
 interface AdvertiseModalProps {
@@ -29,9 +29,6 @@ export function AdvertiseModal({ isOpen, onClose }: AdvertiseModalProps) {
     `Olá! Tenho interesse em anunciar na ${STATION_CONFIG.name}. Gostaria de saber sobre valores para patrocinadores.`,
   );
   const whatsappHref = `https://wa.me/${STATION_CONFIG.advertise.whatsappNumber}?text=${whatsappText}`;
-  const mailtoHref = `mailto:${STATION_CONFIG.advertise.email}?subject=${encodeURIComponent(
-    `Anunciar na ${STATION_CONFIG.name}`,
-  )}`;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -107,13 +104,6 @@ export function AdvertiseModal({ isOpen, onClose }: AdvertiseModalProps) {
               <MessageCircle className="w-4 h-4" />
               Falar no WhatsApp
             </a>
-            <a
-              href={mailtoHref}
-              className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-[#F5EFE6] font-medium text-sm flex items-center justify-center gap-2 hover:bg-white/10 transition-colors whitespace-nowrap"
-            >
-              <Mail className="w-4 h-4" />
-              {STATION_CONFIG.advertise.email}
-            </a>
           </div>
 
           <div className="border-t border-white/10 pt-5">
@@ -122,7 +112,7 @@ export function AdvertiseModal({ isOpen, onClose }: AdvertiseModalProps) {
                 <CheckCircle2 className="w-7 h-7 text-[#D4A853] mx-auto" />
                 <p className="font-serif text-lg text-[#F5EFE6]">Proposta preparada com sucesso</p>
                 <p className="text-xs text-[#B8C2D9] leading-relaxed">
-                  Como esta emissora opera sem servidor pago, finalize o envio pelo WhatsApp ou e-mail acima para falar diretamente com a equipe comercial de {company}.
+                  Como esta emissora opera sem servidor pago, finalize o envio pelo WhatsApp acima para falar diretamente com a equipe comercial de {company}.
                 </p>
                 <a
                   href={`https://wa.me/${STATION_CONFIG.advertise.whatsappNumber}?text=${encodeURIComponent(
